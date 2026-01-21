@@ -1,31 +1,45 @@
 import streamlit as st
 from transformers import pipeline
+from PIL import Image
 
 st.set_page_config(page_title="AI Summarization Tool")
 
-@st.cache_resource
-def load_model():
-    return pipeline("summarization", model="facebook/bart-large-cnn")
 
-summarizer_model = load_model()
-st.title("Text Summarization Tool")
+@st.cache_resource
+def load_captioning_model():
+    return pipeline("image-to-text", model="Salesforce/blip-image-captioning-base")
+
+# summarizer_model = load_model()
+# st.title("Text Summarization Tool")
+
+st.title("Image Captioning Tool")
+captioning_model = load_captioning_model()
 
 col1,col2 = st.columns([2,1])
 
 with col1:
-    user_input = st.text_area("Enter text to summarizer",height=200)
-    summarizer_button = st.button("Summarizer text",type="primary")
+    uploaded_image = st.file_uploader("Upload an Image", type=["png","jpg","jpeg"])
+    caption_generator = Image.open
 
 with col2:
 
     st.markdown("Powered by C Clarke Institute Students ")
 
-if summarizer_button and user_input:
-    with st.spinner("Summerizing...."):
-        result = summarizer_model(user_input)
-        summary_text = result[0]['summary_text']
-        st.markdown(summary_text)
 
-elif summarizer_button:
-    st.warning("Please Enter some text to summarizer")
+with col2:
+    st.markdown("Powered by Dinal Sanjula")
+
+
+
+if uploaded_image and caption_generator:
+    with st.spinner("Generating Captions...."):
+        image = Image.open(uploaded_image).convert('RGB')
+        st.image(image,use_container_width=True)
+        result= captioning_model(image)
+        gen_text = result[0]['generate_text']
+        st.markdown(gen_text)
+
+
+elif uploaded_image:
+    st.warning("Please Upload an image to Captioning")
 
